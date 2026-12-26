@@ -12,6 +12,10 @@ export const BOUNDS = { x: 80, y: 80, w: 1280, h: 900 };
 
 let proc = null;
 
+function recordingSupported() {
+	return process.platform === "linux";
+}
+
 function sh(cmd, args) {
 	return execFileSync(cmd, args, { encoding: "utf8" });
 }
@@ -28,6 +32,7 @@ function windows() {
 }
 
 export function testWindow() {
+	if (!recordingSupported()) return { error: "recording helpers are Linux-only" };
 	let pids;
 	try {
 		pids = new Set(sh("pgrep", ["-f", LAUNCHER_CACHE]).split("\n").filter(Boolean));
@@ -65,6 +70,7 @@ function floatingState(id) {
 export const isFloating = (id) => /_on$/.test(floatingState(id) || "");
 
 export async function waitForWindow(timeout = 20000) {
+	if (!recordingSupported()) return { error: "recording helpers are Linux-only" };
 	const t0 = Date.now();
 	for (;;) {
 		const win = testWindow();
@@ -75,6 +81,7 @@ export async function waitForWindow(timeout = 20000) {
 }
 
 export async function prepare(b = BOUNDS) {
+	if (!recordingSupported()) return { error: "recording helpers are Linux-only" };
 	const win = await waitForWindow();
 	if (win.error) return win;
 	try {
@@ -92,6 +99,7 @@ export async function prepare(b = BOUNDS) {
 }
 
 export function start(name) {
+	if (!recordingSupported()) return null;
 	const win = testWindow();
 	if (win.error) return null;
 
