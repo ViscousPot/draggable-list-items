@@ -12,6 +12,7 @@ const isMobile = !!process.env.DLI_MOBILE;
 export const config = {
 	runner: "local",
 	framework: "mocha",
+	strictSelectors: false,
 	specs: isMobile
 		? ["./specs/mobile/*.spec.mjs"]
 		: ["./specs/*.spec.mjs"],
