@@ -58,8 +58,8 @@ export const config = {
 	mochaOpts: { ui: "bdd", timeout: 180000 },
 
 	async beforeTest(test) {
-		await rec.prepare();
 		if (process.env.DLI_NO_REC) return;
+		await rec.prepare();
 		rec.start(test.parent ? `${test.parent} - ${test.title}` : test.title);
 		await rec.ready();
 	},
