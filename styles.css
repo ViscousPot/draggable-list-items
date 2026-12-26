@@ -3,8 +3,8 @@
 }
 
 body.dli-enabled .markdown-rendered .list-collapse-indicator,
-body.dli-enabled .markdown-rendered .collapse-icon,
-body.dli-enabled .cm-line .cm-fold-indicator {
+body.dli-enabled .markdown-rendered li > .collapse-icon,
+body.dli-enabled .cm-line:not(.HyperMD-header) .cm-fold-indicator {
 	opacity: 0;
 	pointer-events: none;
 }
