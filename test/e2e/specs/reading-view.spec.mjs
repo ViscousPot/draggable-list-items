@@ -26,15 +26,18 @@ describe("reading view", function () {
 
 	it("hides the native collapse chevron in favour of the handle", async function () {
 		await openClean("nested.md", { mode: "preview" });
-		const hidden = await browser.execute(() => {
-			const c = document.querySelector(
-				".markdown-rendered .list-collapse-indicator, .markdown-rendered .collapse-icon",
-			);
-			if (!c) return { none: true };
-			const cs = getComputedStyle(c);
-			return { opacity: cs.opacity, pointerEvents: cs.pointerEvents };
+		const chevrons = await browser.execute(() => {
+			return Array.from(
+				document.querySelectorAll(
+					".markdown-rendered li .list-collapse-indicator, .markdown-rendered li .collapse-icon",
+				),
+			).map((c) => {
+				const cs = getComputedStyle(c);
+				return { opacity: cs.opacity, pointerEvents: cs.pointerEvents };
+			});
 		});
-		if (!hidden.none) {
+		assert.ok(chevrons.length > 0, "expected list chevrons to exist");
+		for (const hidden of chevrons) {
 			assert.strictEqual(hidden.opacity, "0", "chevron should be transparent");
 			assert.strictEqual(hidden.pointerEvents, "none", "chevron should not take clicks");
 		}
