@@ -74,6 +74,11 @@ body.dli-mobile .markdown-rendered li > .dli-handle {
 	left: -0.8em;
 }
 
+body.dli-mobile .cm-editor.dli-enabled .HyperMD-list-line,
+body.dli-mobile .cm-editor.dli-enabled .HyperMD-task-line {
+	margin-inline-start: 0.85em;
+}
+
 .dli-handle.dli-show,
 .dli-handle:hover,
 .markdown-rendered li:hover > .dli-handle {

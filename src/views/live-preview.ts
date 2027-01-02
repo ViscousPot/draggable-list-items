@@ -45,6 +45,15 @@ function unionRect(els: HTMLElement[]): DOMRect {
 	return new DOMRect(0, top, 0, bottom - top);
 }
 
+function listMarkerRect(lineEl: HTMLElement): DOMRect | null {
+	const marker = lineEl.querySelector<HTMLElement>(
+		".cm-formatting-list, .task-list-item-checkbox",
+	);
+	if (!marker) return null;
+	const rect = marker.getBoundingClientRect();
+	return rect.width > 0 || rect.height > 0 ? rect : null;
+}
+
 interface HandleEntry {
 	handle: HTMLElement;
 	cleanup: () => void;
@@ -130,7 +139,6 @@ export function buildLivePreviewExtension(
 						this.handles.set(lineEl, entry);
 					}
 					const r = lineEl.getBoundingClientRect();
-					const offset = Platform.isMobile ? 18 : 14;
 					const rowRange = activeDocument.createRange();
 					rowRange.selectNodeContents(lineEl);
 					const rowCount = new Set(
@@ -160,8 +168,23 @@ export function buildLivePreviewExtension(
 						entry.indent = indent;
 					}
 
-					const anchorLeft = contentLeft ?? r.left;
-					const left = anchorLeft - overlayRect.left - offset;
+					const markerRect = listMarkerRect(lineEl);
+					const handleWidth = entry.handle.getBoundingClientRect().width;
+					const gap = 2;
+					let left: number;
+					if (Platform.isMobile && markerRect && handleWidth > 0) {
+						left =
+							markerRect.left -
+							overlayRect.left -
+							handleWidth -
+							gap;
+					} else {
+						const offset = Platform.isMobile ? 18 : 14;
+						left =
+							(contentLeft ?? r.left) -
+							overlayRect.left -
+							offset;
+					}
 					const top = (rowTop ?? r.top) - overlayRect.top;
 					entry.handle.style.top = `${top}px`;
 					entry.handle.style.left = `${left}px`;
