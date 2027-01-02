@@ -20,6 +20,45 @@ describe("mobile emulation", function () {
 		assert.strictEqual(info.visibility, "visible");
 	});
 
+	it("keeps live preview handles clear of list bullets", async function () {
+		await openClean("bullets.md");
+		const rows = await browser.execute(() => {
+			const handles = Array.from(document.querySelectorAll(".dli-handle-cm")).filter(
+				(h) => {
+					const r = h.getBoundingClientRect();
+					return r.width > 0 && r.height > 0;
+				},
+			);
+			return Array.from(document.querySelectorAll(".cm-line.HyperMD-list-line")).map(
+				(line) => {
+					const marker = line.querySelector(".cm-formatting-list");
+					const lineRect = line.getBoundingClientRect();
+					const handle = handles.find((h) => {
+						const hr = h.getBoundingClientRect();
+						const cy = hr.top + hr.height / 2;
+						return cy >= lineRect.top - 2 && cy <= lineRect.bottom + 2;
+					});
+					const hr = handle ? handle.getBoundingClientRect() : null;
+					const mr = marker ? marker.getBoundingClientRect() : null;
+					return {
+						text: (line.textContent || "").trim(),
+						handleRight: hr ? hr.right : null,
+						markerLeft: mr ? mr.left : null,
+					};
+				},
+			);
+		});
+		assert.ok(rows.length > 0, "expected list lines");
+		for (const row of rows) {
+			assert.ok(row.handleRight != null, `missing handle for ${row.text}`);
+			assert.ok(row.markerLeft != null, `missing bullet for ${row.text}`);
+			assert.ok(
+				row.handleRight <= row.markerLeft + 0.5,
+				`handle overlaps bullet on "${row.text}": handleRight=${row.handleRight} markerLeft=${row.markerLeft}`,
+			);
+		}
+	});
+
 	it("reorders an item by dragging its handle on mobile", async function () {
 		await openClean("bullets.md");
 		const delta = await locateOrFail("delta");
